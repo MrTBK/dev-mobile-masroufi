@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canvas & Surfaces (Light Theme Only) -->
+    <color name="bg_canvas">#F6F5F1</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_muted">#EFECE6</color>
+    <color name="surface_wallet_mint">#E2F6EC</color>
+    <color name="stroke_wallet_mint">#B6E4CD</color>
+    <color name="surface_wallet_sky">#E4F1FE</color>
+    <color name="stroke_wallet_sky">#B8D7FA</color>
+    <color name="surface_wallet_sand">#FDF3DF</color>
+    <color name="stroke_wallet_sand">#F2D9A6</color>
+    <color name="surface_wallet_slate">#EBEEF2</color>
+    <color name="stroke_wallet_slate">#CBD5E1</color>
+
+    <!-- Brand & Accents (Emerald Green & Slate) -->
+    <color name="brand_emerald">#0B5D4B</color>
+    <color name="brand_emerald_dark">#074437</color>
+    <color name="brand_emerald_soft">#E6F4EF</color>
+    <color name="accent_emerald">#10B981</color>
+
+    <!-- Typography & Ink -->
+    <color name="ink_primary">#0F172A</color>
+    <color name="ink_secondary">#475569</color>
+    <color name="ink_muted">#94A3B8</color>
+    <color name="ink_on_emerald">#FFFFFF</color>
+
+    <!-- Semantic & Borders -->
+    <color name="spent_negative">#B91C1C</color>
+    <color name="income_positive">#047857</color>
+    <color name="warning_amber">#D97706</color>
+    <color name="stroke_subtle">#E4E4E0</color>
+    <color name="divider_hairline">#E8E7E2</color>
+    <color name="switch_track_off">#E2DFD7</color>
+    <color name="switch_thumb_off">#FFFFFF</color>
+
+    <!-- Category Colors (Ring Chart & Badges) -->
+    <color name="cat_food">#0B5D4B</color>
+    <color name="cat_food_bg">#E2F6EC</color>
+    <color name="cat_transport">#0284C7</color>
+    <color name="cat_transport_bg">#E0F2FE</color>
+    <color name="cat_bills">#D97706</color>
+    <color name="cat_bills_bg">#FEF3C7</color>
+    <color name="cat_shopping">#7C3AED</color>
+    <color name="cat_shopping_bg">#EDE9FE</color>
+    <color name="cat_health">#DC2626</color>
+    <color name="cat_health_bg">#FEE2E2</color>
+    <color name="cat_entertainment">#DB2777</color>
+    <color name="cat_entertainment_bg">#FCE7F3</color>
+    <color name="cat_education">#0D9488</color>
+    <color name="cat_education_bg">#CCFBF1</color>
+    <color name="cat_income">#047857</color>
+    <color name="cat_income_bg">#D1FAE5</color>
+    <color name="cat_transfer">#2563EB</color>
+    <color name="cat_transfer_bg">#DBEAFE</color>
+    <color name="cat_other">#475569</color>
+    <color name="cat_other_bg">#E2E8F0</color>
+</resources>

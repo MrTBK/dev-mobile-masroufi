@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">20dp</dimen>
+    <dimen name="space_2xl">24dp</dimen>
+    <dimen name="space_3xl">32dp</dimen>
+
+    <dimen name="screen_horizontal_padding">20dp</dimen>
+    <dimen name="card_corner_radius">20dp</dimen>
+    <dimen name="pill_corner_radius">999dp</dimen>
+    <dimen name="bottom_nav_height">72dp</dimen>
+    <dimen name="fab_center_size">52dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
+</resources>
