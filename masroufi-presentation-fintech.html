@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masroufi — Project Defense (Fintech Ledger Edition)</title>
+
+    <!-- Fonts: Fraunces (Display) + Plus Jakarta Sans (Body) + JetBrains Mono (Code/TND) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME VARIABLES (MASROUFI FINTECH LEDGER)
+           Matches res/values/colors.xml palette
+           =========================================== */
+        :root {
+            --stage-bg: #072d24;
+            --slide-bg: #F6F5F1;
+            --emerald: #0B5D4B;
+            --emerald-dark: #074437;
+            --emerald-mint: #E2F6EC;
+            --mint-stroke: #B6E4CD;
+            --sky-bg: #E4F1FE;
+            --sky-stroke: #B8D7FA;
+            --sand-bg: #FDF3DF;
+            --sand-stroke: #F2D9A6;
+            --ink: #0F172A;
+            --ink-muted: #475569;
+            --card: #FFFFFF;
+            --stroke: #E4E4E0;
+            --negative: #B91C1C;
+            --positive: #047857;
+            --font-display: 'Fraunces', serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.6s;
+        }
+
+        /* ===========================================
+           RESET
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           (viewport-base.css)
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media (print) {
+            html, body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-viewport { position: static; overflow: visible; background: #fff; }
+            .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+            .slide:last-child { break-after: auto; page-break-after: auto; }
+            .deck-controls { display: none !important; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           CANVAS BACKGROUND & COMMON SLIDE SHELL
+           =========================================== */
+        .slide {
+            font-family: var(--font-body);
+            color: var(--ink);
+            background-color: var(--slide-bg);
+            background-image:
+                radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 64px 64px, 64px 64px;
+            padding: 60px 96px 96px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide.dark-accent {
+            background-color: var(--emerald-dark);
+            color: #F6F5F1;
+            background-image:
+                radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.22) 0%, transparent 48%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 64px 64px, 64px 64px;
+        }
+
+        /* ===========================================
+           HEADER & FOOTER CHROME
+           =========================================== */
+        .slide-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1.5px solid var(--stroke);
+        }
+        .slide.dark-accent .slide-top { border-color: rgba(255, 255, 255, 0.18); }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--emerald);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 25px;
+        }
+        .slide.dark-accent .brand-badge {
+            background: var(--emerald-mint);
+            color: var(--emerald-dark);
+        }
+
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--emerald);
+        }
+        .slide.dark-accent .kicker { color: #8be6c1; }
+
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 18px;
+            border-top: 1.5px solid var(--stroke);
+            font-size: 19px;
+            color: var(--ink-muted);
+        }
+        .slide-footer > span:first-child {
+            max-width: 620px;
+        }
+        .slide.dark-accent .slide-footer {
+            border-color: rgba(255, 255, 255, 0.18);
+            color: rgba(246, 245, 241, 0.78);
+        }
+
+        .page-num {
+            font-family: var(--font-mono);
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--emerald);
+            font-variant-numeric: tabular-nums;
+        }
+        .slide.dark-accent .page-num { color: #8be6c1; }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 146px;
+            line-height: 0.94;
+            letter-spacing: -0.03em;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 72px;
+            line-height: 1.04;
+            letter-spacing: -0.025em;
+            margin-bottom: 14px;
+        }
+
+        .lead {
+            font-size: 30px;
+            line-height: 1.4;
+            color: var(--ink-muted);
+            max-width: 980px;
+        }
+        .slide.dark-accent .lead { color: rgba(246, 245, 241, 0.85); }
+
+        .main-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px 0;
+        }
+
+        /* ===========================================
+           COMPONENTS & GRIDS
+           =========================================== */
+        .hero-split {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 68px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 34px;
+        }
+
+        .spec-pill {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            font-weight: 600;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            color: var(--ink);
+        }
+        .spec-pill.primary {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #fff;
+        }
+
+        .wallet-card {
+            background: var(--emerald-mint);
+            border: 2px solid var(--mint-stroke);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 22px 54px rgba(11, 93, 75, 0.11);
+        }
+
+        .wallet-amount {
+            font-family: var(--font-mono);
+            font-size: 58px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--emerald-dark);
+            letter-spacing: -0.03em;
+            margin: 18px 0 10px;
+        }
+
+        .card-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 36px;
+            margin-top: 30px;
+        }
+
+        .card-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-top: 28px;
+        }
+
+        .surface-card {
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            border-radius: 26px;
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .surface-card.mint { background: var(--emerald-mint); border-color: var(--mint-stroke); }
+        .surface-card.sky { background: var(--sky-bg); border-color: var(--sky-stroke); }
+        .surface-card.sand { background: var(--sand-bg); border-color: var(--sand-stroke); }
+
+        .card-h {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .card-p {
+            font-size: 24px;
+            line-height: 1.44;
+            color: var(--ink-muted);
+        }
+
+        .phone-mock {
+            background: #F6F5F1;
+            border: 2px solid var(--stroke);
+            border-radius: 22px;
+            padding: 22px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mock-row {
+            background: #fff;
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .mock-amt {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 17px;
+        }
+        .mock-amt.neg { color: var(--negative); }
+        .mock-amt.pos { color: var(--positive); }
+
+        .arch-diagram {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 36px;
+            margin-top: 30px;
+            align-items: stretch;
+        }
+
+        .host-box {
+            background: var(--emerald);
+            color: #fff;
+            border-radius: 28px;
+            padding: 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .layer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .layer-card {
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            border-radius: 20px;
+            padding: 24px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .layer-tag {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--emerald);
+            background: var(--emerald-mint);
+            padding: 10px 18px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .code-card {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 26px;
+            padding: 38px 42px;
+            font-family: var(--font-mono);
+            font-size: 22px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .c-comment { color: #94a3b8; }
+        .c-mint { color: #34d399; }
+        .c-amber { color: #fbbf24; }
+        .c-red { color: #f87171; }
+
+        .schema-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .schema-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .schema-title {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 700;
+            color: #8be6c1;
+            margin-bottom: 12px;
+        }
+
+        .schema-cols {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            line-height: 1.6;
+            color: rgba(246, 245, 241, 0.88);
+        }
+
+        .ring-showcase {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .donut-ring {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: conic-gradient(
+                #0B5D4B 0deg 145deg,
+                transparent 145deg 150deg,
+                #0284C7 150deg 245deg,
+                transparent 245deg 250deg,
+                #D97706 250deg 315deg,
+                transparent 315deg 320deg,
+                #7C3AED 320deg 355deg,
+                transparent 355deg 360deg
+            );
+            display: grid;
+            place-items: center;
+        }
+
+        .donut-hole {
+            width: 158px;
+            height: 158px;
+            border-radius: 50%;
+            background: var(--card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+        }
+
+        .screens-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-top: 22px;
+            align-items: stretch;
+        }
+
+        .screen-frame-card {
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            border-radius: 26px;
+            padding: 22px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+        .screen-frame-card.mint { background: var(--emerald-mint); border-color: var(--mint-stroke); }
+        .screen-frame-card.sky { background: var(--sky-bg); border-color: var(--sky-stroke); }
+
+        .app-shot {
+            height: 445px;
+            width: auto;
+            border-radius: 20px;
+            border: 2px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 14px 32px rgba(11, 93, 75, 0.14);
+            object-fit: contain;
+        }
+
+        .app-shot-lg {
+            height: 590px;
+            width: auto;
+            border-radius: 26px;
+            border: 2px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 18px 42px rgba(11, 93, 75, 0.16);
+            object-fit: contain;
+        }
+
+        .dashboard-split {
+            display: grid;
+            grid-template-columns: 0.78fr 1.22fr;
+            gap: 44px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .shot-stage {
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            border-radius: 28px;
+            padding: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-top: 32px;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border: 1.5px solid var(--stroke);
+            border-radius: 24px;
+            padding: 34px 28px;
+        }
+
+        .kpi-num {
+            font-family: var(--font-mono);
+            font-size: 62px;
+            font-weight: 700;
+            color: var(--emerald);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            margin-bottom: 14px;
+        }
+
+        .kpi-text {
+            font-size: 22px;
+            color: var(--ink-muted);
+            line-height: 1.38;
+        }
+
+        /* ===========================================
+           ENTRANCE ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide.instant .reveal {
+            transition: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.06s; }
+        .reveal:nth-child(2) { transition-delay: 0.14s; }
+        .reveal:nth-child(3) { transition-delay: 0.22s; }
+        .reveal:nth-child(4) { transition-delay: 0.30s; }
+
+        /* ===========================================
+           CONTROLS & INLINE EDITING
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(7, 45, 36, 0.86);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(182, 228, 205, 0.25);
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 13px;
+        }
+
+        .deck-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .deck-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+        .deck-dots {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .deck-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .deck-dot.active {
+            background: #8be6c1;
+            transform: scale(1.3);
+        }
+
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 84px;
+            height: 84px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-bar {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 10001;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            font-family: var(--font-body);
+        }
+
+        .edit-bar.show,
+        .edit-bar.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-pill {
+            border: 1px solid rgba(182, 228, 205, 0.3);
+            background: rgba(7, 45, 36, 0.9);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .edit-pill.is-on {
+            background: #8be6c1;
+            color: #072d24;
+            border-color: #8be6c1;
+        }
+
+        [data-editable="true"] {
+            outline: 2px dashed rgba(11, 93, 75, 0.5);
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline Edit Controls (hover top-left corner or press E) -->
+    <div class="edit-hotzone" title="Hover or press E to edit slide text"></div>
+    <div class="edit-bar" id="editBar">
+        <button class="edit-pill" id="editToggle" type="button">Edit (E)</button>
+        <button class="edit-pill" id="saveHtmlBtn" type="button">Save HTML</button>
+        <button class="edit-pill" id="resetEditsBtn" type="button">Reset</button>
+    </div>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- === SLIDE 1: TITLE === -->
+            <section class="slide active visible">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">Android • Personal Finance • TND</span>
+                    </div>
+                    <span class="kicker">Project Defense • 2026</span>
+                </div>
+
+                <div class="hero-split">
+                    <div>
+                        <h1 class="reveal">Masroufi</h1>
+                        <p class="lead reveal">
+                            Offline-first Tunisian Dinar expense, multi-wallet, and monthly budget manager built in Java and SQLite.
+                        </p>
+                        <div class="pill-row reveal">
+                            <span class="spec-pill primary">Java 17 &amp; Material 3</span>
+                            <span class="spec-pill">SQLite 5 Tables</span>
+                            <span class="spec-pill">Offline TND Millimes</span>
+                        </div>
+                    </div>
+
+                    <div class="reveal" style="display: flex; flex-direction: column; gap: 22px;">
+                        <div class="wallet-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 18px; font-weight: 700; color: var(--emerald-dark); background: rgba(255,255,255,0.75); padding: 8px 16px; border-radius: 999px;">Starter Wallet • Cash</span>
+                                <span class="kicker">long millimes</span>
+                            </div>
+                            <div class="wallet-amount">1,250.000 TND</div>
+                            <div style="font-size: 20px; font-weight: 600; color: var(--emerald);">Zero floating-point drift across transfers &amp; budgets</div>
+                        </div>
+
+                        <div class="surface-card" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 28px 36px;">
+                            <div>
+                                <div class="kicker" style="margin-bottom: 6px;">SDK Target</div>
+                                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700;">API 26 -> 35</div>
+                            </div>
+                            <div>
+                                <div class="kicker" style="margin-bottom: 6px;">Database</div>
+                                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700;">v2 Local</div>
+                            </div>
+                            <div>
+                                <div class="kicker" style="margin-bottom: 6px;">Screens</div>
+                                <div style="font-family: var(--font-mono); font-size: 32px; font-weight: 700;">3 Tabs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span><strong>Aziz Tabakh &amp; Souha Kcherdia</strong></span>
+                    <span class="page-num">01 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 2: PROBLEM & DESIGN GOAL === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">01 • Context &amp; Design Goal</span>
+                    </div>
+                    <span class="kicker">maquette-masroufi.pdf</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Everyday Tunisian Dinars without cloud lock-in.</h2>
+                    <p class="lead reveal">Designed around local cash pockets, three-decimal currency math, and instant mobile entry.</p>
+
+                    <div class="card-grid-2 reveal">
+                        <div class="surface-card">
+                            <span class="kicker">The Gap</span>
+                            <div class="card-h">Generic trackers miss TND habits</div>
+                            <p class="card-p">Cloud finance apps assume two decimal places, require sign-up, and separate cash pockets from bank balances awkwardly.</p>
+                        </div>
+                        <div class="surface-card mint">
+                            <span class="kicker">Our Approach</span>
+                            <div class="card-h">Offline SQLite + 1,000 millime integer unit</div>
+                            <p class="card-p">Zero network permissions, instant launch with a seeded Cash wallet, and full parity with our three-screen wireframe.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>allowBackup="false" • Private on-device storage</span>
+                    <span class="page-num">02 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 3: THREE CORE SCREENS === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">02 • Three-Screen Experience</span>
+                    </div>
+                    <span class="kicker">Shared Bottom Navigation</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Three focused screens wired to one + action.</h2>
+                    <div class="screens-gallery reveal">
+                        <div class="screen-frame-card">
+                            <img src="presentation-assets/screen-overview.png" alt="Masroufi Overview screen" class="app-shot">
+                            <div class="card-h" style="font-size: 28px;">Overview</div>
+                            <p class="card-p" style="font-size: 19px;">Balance, Safe/day pill, 6-period grid, live search</p>
+                        </div>
+
+                        <div class="screen-frame-card mint">
+                            <img src="presentation-assets/screen-wallets.png" alt="Masroufi Wallets screen" class="app-shot">
+                            <div class="card-h" style="font-size: 28px;">Wallets &amp; Goals</div>
+                            <p class="card-p" style="font-size: 19px;">Multi-wallet cards, transfers, savings goals</p>
+                        </div>
+
+                        <div class="screen-frame-card sky">
+                            <img src="presentation-assets/screen-budget.png" alt="Masroufi Budget screen" class="app-shot">
+                            <div class="card-h" style="font-size: 28px;">Budget (Mizania)</div>
+                            <p class="card-p" style="font-size: 19px;">Monthly cap, rollover switch, category limits</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>Back returns to Overview</span>
+                    <span class="page-num">03 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 4: ARCHITECTURE === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">03 • Software Architecture</span>
+                    </div>
+                    <span class="kicker">Decoupled Controllers</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Clean separation across Host, UI, Data, and Math.</h2>
+                    <div class="arch-diagram reveal">
+                        <div class="host-box">
+                            <div>
+                                <div class="kicker" style="color: #8be6c1; margin-bottom: 12px;">Single Activity Host</div>
+                                <div style="font-family: var(--font-display); font-size: 46px; font-weight: 900; line-height: 1.08;">MainActivity</div>
+                                <p style="font-size: 22px; line-height: 1.45; margin-top: 18px; color: rgba(255,255,255,0.88);">
+                                    Coordinates screen transitions, SharedPreferences balance masking, and refreshAllScreens().
+                                </p>
+                            </div>
+                            <div style="font-family: var(--font-mono); font-size: 18px; color: #8be6c1;">
+                                HostCallbacks interfaces
+                            </div>
+                        </div>
+
+                        <div class="layer-col">
+                            <div class="layer-card">
+                                <span class="layer-tag">ui/*Controller</span>
+                                <span style="font-size: 22px; flex: 1;">OverviewController, WalletsController, BudgetController + shared TransactionListBinder</span>
+                            </div>
+                            <div class="layer-card">
+                                <span class="layer-tag">data/DbHelper</span>
+                                <span style="font-size: 22px; flex: 1;">MasroufiDbHelper manages 5 SQLite tables, migrations, and atomic writes</span>
+                            </div>
+                            <div class="layer-card">
+                                <span class="layer-tag">util/* &amp; model/*</span>
+                                <span style="font-size: 22px; flex: 1;">Pure Java logic (CurrencyUtils, DateUtils, BudgetCalculator, InsightsCalculator)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>Pure Java util/ classes tested on JVM</span>
+                    <span class="page-num">04 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 5: MILLIME ARITHMETIC === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">04 • Exact Money Precision</span>
+                    </div>
+                    <span class="kicker">CurrencyUtils.java</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Integer millimes eliminate floating-point drift.</h2>
+                    <div class="card-grid-2 reveal">
+                        <div class="surface-card sand">
+                            <span class="kicker" style="color: #92400e;">Core Invariant</span>
+                            <div class="card-h">1 TND = 1,000 long millimes</div>
+                            <p class="card-p">Binary doubles fail on simple additions like 0.1 + 0.2. Masroufi parses text with BigDecimal and stores exact 64-bit longs.</p>
+                            <div style="font-family: var(--font-mono); font-size: 22px; margin-top: 8px; color: var(--ink);">
+                                "1,250.000 TND" &lt;-&gt; 1250000L
+                            </div>
+                        </div>
+
+                        <div class="code-card">
+                            <div class="c-comment">// CurrencyUtils.parseTndToMillimes("12,5")</div>
+                            <div><span class="c-mint">BigDecimal</span> tnd = <span class="c-amber">new BigDecimal</span>(normalized);</div>
+                            <div><span class="c-mint">BigDecimal</span> m = tnd.multiply(<span class="c-amber">1000L</span>)</div>
+                            <div>&nbsp;&nbsp;.setScale(0, RoundingMode.HALF_UP);</div>
+                            <div class="c-comment">// Returns exact 12500L</div>
+                            <div class="c-red">// Invalid or negative -> -1L</div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>Masroufi.AmountText enforces fontFeatureSettings="tnum" for aligned columns</span>
+                    <span class="page-num">05 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 6: SQLITE PERSISTENCE === -->
+            <section class="slide dark-accent">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">05 • Relational Persistence</span>
+                    </div>
+                    <span class="kicker">masroufi.db • DB_VERSION = 2</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Five SQLite tables protected by transactions.</h2>
+                    <div class="schema-grid reveal">
+                        <div class="schema-card">
+                            <div class="schema-title">wallets</div>
+                            <div class="schema-cols">id PK<br>name<br>balance_millimes<br>color_index</div>
+                        </div>
+                        <div class="schema-card">
+                            <div class="schema-title">transactions</div>
+                            <div class="schema-cols">id PK<br>wallet_id FK<br>type, category<br>amount_millimes</div>
+                        </div>
+                        <div class="schema-card">
+                            <div class="schema-title">monthly_budgets</div>
+                            <div class="schema-cols">month_key PK<br>limit_millimes<br>rollover_enabled</div>
+                        </div>
+                        <div class="schema-card">
+                            <div class="schema-title">category_budgets</div>
+                            <div class="schema-cols">id PK<br>month_key<br>category<br>limit_millimes</div>
+                        </div>
+                        <div class="schema-card">
+                            <div class="schema-title">savings_goals</div>
+                            <div class="schema-cols">id PK (v2)<br>title<br>target_millimes<br>saved_millimes</div>
+                        </div>
+                    </div>
+
+                    <div class="card-grid-2 reveal" style="margin-top: 26px;">
+                        <div class="schema-card">
+                            <div class="schema-title">Atomic Transfers &amp; Goal Top-ups</div>
+                            <p style="font-size: 21px; line-height: 1.42; color: rgba(246,245,241,0.86);">beginTransaction() + setTransactionSuccessful() rolls back partial writes automatically if a failure occurs mid-transfer.</p>
+                        </div>
+                        <div class="schema-card">
+                            <div class="schema-title">Foreign Keys &amp; Safe Search</div>
+                            <p style="font-size: 21px; line-height: 1.42; color: rgba(246,245,241,0.86);">ON DELETE CASCADE cleans up wallet transactions, while ? selection args block SQL injection in search.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>Non-destructive v1 -> v2 migration</span>
+                    <span class="page-num">06 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 7: CANVAS & INSIGHTS === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">06 • Custom Graphics &amp; Insights</span>
+                    </div>
+                    <span class="kicker">SpendingRingView.java</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Custom Canvas chart and actionable budget signals.</h2>
+                    <div class="dashboard-split reveal">
+                        <div class="shot-stage">
+                            <img src="presentation-assets/screen-dashboard.png" alt="Masroufi Dashboard donut ring screen" class="app-shot-lg">
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 24px;">
+                            <div class="surface-card">
+                                <span class="kicker">Canvas.drawArc</span>
+                                <div class="card-h" style="font-size: 32px;">SpendingRingView</div>
+                                <p class="card-p" style="font-size: 22px;">Custom Android View drawing category slices from -90deg (12 o'clock) with 2.5deg gaps and zero external chart libraries.</p>
+                            </div>
+
+                            <div class="surface-card mint">
+                                <span class="kicker">Daily Coaching</span>
+                                <div class="card-h" style="font-size: 32px;">Built-in Financial Signals</div>
+                                <p class="card-p" style="font-size: 22px;">Daily Safe-to-Spend divides remaining budget by days left in the month, paired with Income vs. Expense progress and instant Snackbar UNDO.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span>Threshold colors: Emerald (&lt;80%), Amber (80-99%), Red (&gt;=100%)</span>
+                    <span class="page-num">07 / 08</span>
+                </footer>
+            </section>
+
+            <!-- === SLIDE 8: CLOSING & Q&A === -->
+            <section class="slide">
+                <div class="slide-top reveal">
+                    <div class="brand-lockup">
+                        <div class="brand-badge">M</div>
+                        <span class="kicker">07 • Closing Summary</span>
+                    </div>
+                    <span class="kicker">Masroufi • 2026</span>
+                </div>
+
+                <div class="main-zone">
+                    <h2 class="reveal">Built for clarity, precision, and privacy.</h2>
+                    <p class="lead reveal">Thank you for your attention. We welcome your questions on our Android implementation.</p>
+                    <div class="pillar-grid reveal">
+                        <div class="surface-card mint">
+                            <span class="kicker">01 • Precision</span>
+                            <div class="card-h" style="font-size: 32px;">Integer Millimes</div>
+                            <p class="card-p" style="font-size: 22px;">64-bit long storage and BigDecimal parsing keep every TND calculation exact.</p>
+                        </div>
+                        <div class="surface-card">
+                            <span class="kicker">02 • Integrity</span>
+                            <div class="card-h" style="font-size: 32px;">Atomic SQLite</div>
+                            <p class="card-p" style="font-size: 22px;">Five relational tables with foreign keys, parameterized queries, and rollback protection.</p>
+                        </div>
+                        <div class="surface-card sky">
+                            <span class="kicker">03 • Structure</span>
+                            <div class="card-h" style="font-size: 32px;">Decoupled UI</div>
+                            <p class="card-p" style="font-size: 22px;">Screen controllers, shared binders, and pure Java helpers stay maintainable.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slide-footer reveal">
+                    <span><strong>Aziz Tabakh &amp; Souha Kcherdia</strong> • Questions &amp; Discussion</span>
+                    <span class="page-num">08 / 08</span>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Navigation Chrome Outside Fixed Stage -->
+    <nav class="deck-controls" aria-label="Slide navigation">
+        <button class="deck-btn" id="prevSlideBtn" type="button" aria-label="Previous slide">&#8592;</button>
+        <div class="deck-dots" id="deckDots"></div>
+        <span id="slideCounter" style="font-variant-numeric: tabular-nums; min-width: 48px; text-align: center;">1 / 8</span>
+        <button class="deck-btn" id="nextSlideBtn" type="button" aria-label="Next slide">&#8594;</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Handles 1920x1080 scaling, keyboard, wheel,
+           touch swipe, and hash state.
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.dotsContainer = document.getElementById('deckDots');
+                this.counterEl = document.getElementById('slideCounter');
+                this.currentSlide = 0;
+                this.wheelLocked = false;
+
+                this.buildDots();
+                this.setupStageScale();
+                this.setupNavigation();
+                this.showSlide(this.readInitialHash(), true);
+            }
+
+            readInitialHash() {
+                const n = parseInt(window.location.hash.replace('#', ''), 10);
+                return Number.isFinite(n) && n >= 1 && n <= this.slides.length ? n - 1 : 0;
+            }
+
+            buildDots() {
+                this.slides.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'deck-dot';
+                    dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+                    dot.addEventListener('click', () => this.showSlide(idx));
+                    this.dotsContainer.appendChild(dot);
+                });
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupNavigation() {
+                document.getElementById('prevSlideBtn').addEventListener('click', () => this.showSlide(this.currentSlide - 1));
+                document.getElementById('nextSlideBtn').addEventListener('click', () => this.showSlide(this.currentSlide + 1));
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.showSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.showSlide(this.currentSlide - 1);
+                    } else if (e.key === 'Home') {
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLocked || Math.abs(e.deltaY) < 25) return;
+                    this.wheelLocked = true;
+                    this.showSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+                    setTimeout(() => { this.wheelLocked = false; }, 450);
+                }, { passive: true });
+
+                let touchStartX = 0;
+                document.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                document.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 50) {
+                        this.showSlide(this.currentSlide + (dx < 0 ? 1 : -1));
+                    }
+                }, { passive: true });
+            }
+
+            showSlide(index, instant = false) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const active = i === this.currentSlide;
+                    slide.classList.toggle('instant', active && instant);
+                    slide.classList.toggle('active', active);
+                    slide.classList.toggle('visible', active);
+                });
+                Array.from(this.dotsContainer.children).forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+                this.counterEl.textContent = `${this.currentSlide + 1} / ${this.slides.length}`;
+                history.replaceState(null, '', `#${this.currentSlide + 1}`);
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR (E key or top-left hotzone)
+           Saves edits to localStorage; Ctrl+S downloads HTML.
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.storageKey = 'masroufi_deck_fintech_v1';
+                this.isActive = false;
+                this.editBar = document.getElementById('editBar');
+                this.editToggle = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.selectors = 'h1, h2, .lead, .card-h, .card-p, .kicker, .kpi-num, .kpi-text, .layer-card span:last-child, .slide-footer span:first-child';
+                this.hideTimeout = null;
+
+                this.restoreFromStorage();
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                this.editToggle.addEventListener('click', () => this.toggleEditMode());
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+                document.getElementById('saveHtmlBtn').addEventListener('click', () => this.exportHtml());
+                document.getElementById('resetEditsBtn').addEventListener('click', () => {
+                    localStorage.removeItem(this.storageKey);
+                    window.location.reload();
+                });
+
+                this.hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.editBar.classList.add('show');
+                });
+                this.hotzone.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editBar.classList.remove('show');
+                    }, 400);
+                });
+                this.editBar.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+                this.editBar.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editBar.classList.remove('show');
+                    }, 400);
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    const editing = e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+                    if ((e.key === 'e' || e.key === 'E') && !editing) {
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveToStorage();
+                        this.exportHtml();
+                    }
+                });
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                this.editBar.classList.toggle('active', this.isActive);
+                this.editToggle.classList.toggle('is-on', this.isActive);
+                this.editToggle.textContent = this.isActive ? 'Editing On (E)' : 'Edit (E)';
+
+                document.querySelectorAll(this.selectors).forEach((el) => {
+                    if (this.isActive) {
+                        el.setAttribute('contenteditable', 'true');
+                        el.setAttribute('data-editable', 'true');
+                        el.oninput = () => this.saveToStorage();
+                    } else {
+                        el.removeAttribute('contenteditable');
+                        el.removeAttribute('data-editable');
+                    }
+                });
+            }
+
+            saveToStorage() {
+                const payload = Array.from(document.querySelectorAll(this.selectors)).map(el => el.innerHTML);
+                localStorage.setItem(this.storageKey, JSON.stringify(payload));
+            }
+
+            restoreFromStorage() {
+                const raw = localStorage.getItem(this.storageKey);
+                if (!raw) return;
+                try {
+                    const payload = JSON.parse(raw);
+                    const nodes = document.querySelectorAll(this.selectors);
+                    payload.forEach((html, idx) => {
+                        if (nodes[idx]) nodes[idx].innerHTML = html;
+                    });
+                } catch (_) {
+                    localStorage.removeItem(this.storageKey);
+                }
+            }
+
+            exportHtml() {
+                const wasActive = this.isActive;
+                if (wasActive) this.toggleEditMode();
+                const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'masroufi-presentation-fintech.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                if (wasActive) this.toggleEditMode();
+            }
+        }
+
+        new SlidePresentation();
+        new InlineEditor();
+    </script>
+</body>
+</html>
